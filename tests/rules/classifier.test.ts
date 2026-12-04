@@ -88,6 +88,15 @@ describe('orders, delivery details and payments', () => {
     expect(classify('Хотів би запитати про стан').intents).not.toContain('order');
   });
 
+  it.each([
+    'У вас придбали товар з OLX Доставкою! Підтвердьте купівлю протягом 72 годин на вкладці «OLX Доставка».',
+    'У вас купили товар с OLX Доставкой! Подтвердите покупку в течение 72 часов.',
+  ])('OLX purchase notice → order_details only: %s', (text) => {
+    const c = classify(text);
+    expect(c.blocked).toBeNull();
+    expect(c.intents).toEqual(['order_details']);
+  });
+
   it('"чому я не можу замовити?" is not an order', () => {
     expect(classify('Чому я не можу замовити олх доставкою?').intents).not.toContain('order');
   });

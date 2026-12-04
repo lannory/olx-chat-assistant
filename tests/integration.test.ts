@@ -157,6 +157,15 @@ describe('draft mode (default)', () => {
     expect(drafter.draft).not.toHaveBeenCalled();
   });
 
+  it('OLX\'s "У вас придбали товар з OLX Доставкою!" notice gets "Дякую за замовлення!"', async () => {
+    const drafter = { draft: vi.fn().mockResolvedValue('LLM') };
+    const h = createHarness({ drafter });
+    await h.init();
+    await h.buyerSays('У вас придбали товар з OLX Доставкою! Підтвердьте купівлю протягом 72 годин на вкладці «OLX Доставка».');
+    expect(h.db.getDraft(1)!.text).toBe('Добрий день!\nДякую за замовлення!');
+    expect(drafter.draft).not.toHaveBeenCalled();
+  });
+
   it('thanks, delivery details and payment reports never get an LLM draft', async () => {
     const drafter = { draft: vi.fn().mockResolvedValue('LLM') };
     const h = createHarness({ drafter });

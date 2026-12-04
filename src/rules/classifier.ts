@@ -196,6 +196,8 @@ const PATTERNS: Record<Intent, RegExp[]> = {
 
 /** Delivery details (name, phone, branch): the buyer is ordering — the owner checks and ships. */
 const PHONE = /\(?\+?\d(?:[\s\-().]*\d){8,}/;
+/** OLX's system message about a purchase with OLX Delivery (uk / ru). */
+const OLX_PURCHASE = re('^у\\s+вас\\s+(придбали|купили)\\s+товар');
 const POSTAL = re('відділ|отдел|поштомат|почтомат|пошт|почт|пункт|(?<!\\p{L})нп(?!\\p{L})|№');
 const BRANCH_NUMBER = re(
   `(відділенн\\p{L}*|отделени\\p{L}*|поштомат\\p{L}*|почтомат\\p{L}*|нов\\p{L}*\\s+(пошт|почт)\\p{L}*|${W}нп)\\s*(номер\\s*|№\\s*|#\\s*|n\\s*)?\\d+`,
@@ -307,6 +309,11 @@ export function classify(text: string, hasAttachments = false, opts: ClassifyOpt
   const question = t.includes('?');
   // Name + phone + branch: the buyer is ordering. Answer only that ("Дякую за замовлення"); the rest
   // of such a message ("давайте наложкою") is already decided, not a question.
+  // OLX's own notice "У вас придбали товар з OLX Доставкою!": the order is placed, just thank the buyer.
+  if (OLX_PURCHASE.test(t)) {
+    intents = ['order_details'];
+    return result(null);
+  }
   if (!question && !PAYMENT_REQUEST.test(t) && ((PHONE.test(t) && POSTAL.test(t)) || BRANCH_NUMBER.test(t))) {
     intents = ['order_details'];
     return result(null);
